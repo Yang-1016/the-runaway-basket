@@ -20,6 +20,11 @@ html, body {
   height: 100%;
 }
 
+.cover > #pattern {
+  position: absolute;
+  inset: 0;
+}
+
 .cover-title {
   position: absolute;
   top: 46.5%;
@@ -402,23 +407,6 @@ html, body {
   height: 100%;
   image-rendering: pixelated;
   touch-action: none;
-}
-
-.shopping-rotate-hint {
-  display: none;
-}
-
-@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
-  .shopping-rotate-hint {
-    display: block;
-    position: absolute;
-    inset: auto 1em max(5%, env(safe-area-inset-bottom));
-    margin: 0;
-    color: #941457;
-    font: 700 15px "Redaction 70", monospace;
-    text-align: center;
-    pointer-events: none;
-  }
 }
 
 .shopping-score {
@@ -907,3 +895,45 @@ html, body {
 }
 
 
+
+@media (hover: none) and (pointer: coarse) {
+  .rules:not([hidden]),
+  .shopping:not([hidden]) {
+    isolation: isolate;
+  }
+
+  .rules:not([hidden])::before,
+  .shopping:not([hidden])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("assets/cover-mobile-backdrop.png") center repeat;
+    opacity: .055;
+  }
+
+  .rules-scene,
+  .shopping-stage {
+    background: #fff;
+  }
+
+  .receipt > #pattern {
+    opacity: .42;
+  }
+
+  .receipt-scene {
+    height: 100dvh;
+  }
+}
+
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  .receipt-basket {
+    top: max(7%, 44px);
+  }
+
+  .receipt.is-reading .receipt-paper {
+    width: min(51.5%, 35.5cqh);
+    left: min(50%, calc(62% - min(25.75%, 17.75cqh)));
+  }
+}

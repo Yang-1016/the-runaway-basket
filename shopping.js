@@ -40,7 +40,12 @@ const shoppingGame = (() => {
 
   function picture(name) {
     const image = new Image();
-    image.src = 'assets/' + name + '.png';
+    const source = 'assets/' + name + '.png';
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = source + '?retry=1';
+    };
+    image.src = source;
     return image;
   }
 
@@ -66,12 +71,14 @@ const shoppingGame = (() => {
     return { image: picture('drop-' + name), type, price, crop, visualScale };
   });
   const products = dropTypes.filter(({ type }) => type === 'item');
+  const roundImages = [...poses, ...dropTypes].map(({ image }) => image);
   const keys = new Set();
   const movement = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 };
   let state;
   let frameTime;
   let deck;
   let running = false;
+  let loadDeadline = 0;
 
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
   const basketPosition = (x) => clamp(x, 98, 805);
@@ -329,7 +336,7 @@ const shoppingGame = (() => {
         playCue(audio, 'ready');
       }
       spawn(nextDrop(), 48 + Math.random() * 790);
-      state.untilSpawn = .87 - Math.min(state.elapsed, targetRoundSeconds) * .008 -
+      state.untilSpawn += .87 - Math.min(state.elapsed, targetRoundSeconds) * .008 -
         lateRoundDifficulty() * .34;
     }
 
@@ -452,7 +459,16 @@ const shoppingGame = (() => {
   }
 
   function drawDrop(drop, x, y, size, context = ctx) {
-    if (!drop.image.naturalWidth) return;
+    if (!drop.image.naturalWidth) {
+      const edge = Math.round(size * .44);
+      context.save();
+      context.fillStyle = { bad: '#8156a6', coin: '#efc85f', half: '#e8706b', free: '#64bedb' }[drop.type] ?? '#db83b0';
+      context.fillRect(Math.round(x - edge / 2), Math.round(y - edge / 2), edge, edge);
+      context.fillStyle = '#fff6fa';
+      context.fillRect(Math.round(x - edge / 4), Math.round(y - edge / 4), Math.round(edge / 2), 3);
+      context.restore();
+      return;
+    }
     const [sx, sy, sw, sh] = drop.crop ?? [0, 0, drop.image.naturalWidth, drop.image.naturalHeight];
     const scale = size * drop.visualScale / Math.max(sw, sh);
     const w = sw * scale;
@@ -471,9 +487,12 @@ const shoppingGame = (() => {
       if (!drop.deflected) drawDrop(drop, drop.x, drop.y, dropSize);
     }
 
-    const { image, basketX, basketAngle, imageX } = poses[state.pose];
-    if (!image.naturalWidth) return;
     const previous = poses[state.previousPose];
+    const requested = poses[state.pose];
+    const pose = requested.image.naturalWidth ? requested :
+      previous.image.naturalWidth ? previous : poses.find(({ image }) => image.naturalWidth);
+    if (!pose) return;
+    const { image, basketX, basketAngle, imageX } = pose;
     const progress = motion.matches || !previous.image.naturalWidth ? 1 : state.poseBlend / poseBlendSeconds;
     const blend = progress * progress * (3 - 2 * progress);
 
@@ -572,6 +591,7 @@ const shoppingGame = (() => {
   }
 
   function start() {
+    loadDeadline = 0;
     state = { score: 0, itemsCollected: 0, elapsed: 0, wallet: 100, mood: 0, discount: '',
       x: 334, pointerX: null, untilSpawn: 2, firstDrop: false, drops: [], basketItems: [],
       receiptItems: [], coinsFound: 0, totalSpent: 0, discounts: 0,
@@ -616,9 +636,18 @@ const shoppingGame = (() => {
 
   function frame(time, audio) {
     if (!running || paused) return;
-    const dt = frameTime === undefined ? 0 : Math.min((time - frameTime) / 1000, .05);
+    loadDeadline ||= time + 1800;
+    if (time < loadDeadline && roundImages.some((image) => !image.naturalWidth)) {
+      draw();
+      return;
+    }
+    let remaining = frameTime === undefined ? 0 : clamp((time - frameTime) / 1000, 0, .25);
     frameTime = time;
-    advance(dt, audio);
+    while (remaining > 0 && running) {
+      const step = Math.min(remaining, .05);
+      advance(step, audio);
+      remaining -= step;
+    }
     draw();
   }
 

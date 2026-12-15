@@ -64,13 +64,17 @@ const reactions = new Map();
 const wrap = (index, length) => ((index % length) + length) % length;
 
 function resize() {
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  width = bounds.width;
+  height = bounds.height;
   cell = Math.max(122, Math.min(width / 3.8, height / 2.65, 275));
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(width, height));
+  const pixelWidth = Math.max(1, Math.round(width * ratio));
+  const pixelHeight = Math.max(1, Math.round(height * ratio));
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  context.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
   context.imageSmoothingEnabled = false;
 }
 
@@ -178,6 +182,7 @@ canvas.addEventListener('pointermove', (event) => {
 });
 canvas.addEventListener('pointerleave', () => { pointer = undefined; });
 window.addEventListener('resize', resize);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(canvas);
 
 const dots = [...document.querySelectorAll('.title-dots span')];
 const dotColors = dots.map((dot) => dot.style.getPropertyValue('--color').trim());
