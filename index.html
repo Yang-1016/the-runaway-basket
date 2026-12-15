@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Runaway Basket</title>
+  <link rel="preload" href="assets/Redaction70-Bold.ttf" as="font" type="font/ttf" crossorigin media="(orientation: portrait) and (hover: none) and (pointer: coarse)">
+  <link rel="stylesheet" href="style.css">
+  <script src="shopping.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="cover" class="cover" aria-label="游戏封面">
+    <canvas id="pattern" aria-hidden="true"></canvas>
+    <button id="sound-toggle" class="pixel-key" type="button" aria-label="Sound" aria-pressed="true">
+      <img src="assets/sound-on.png" alt="" width="50" height="50">
+    </button>
+    <div class="cover-title">
+      <div class="title-dots" aria-hidden="true">
+        <span style="--x: 1%; --y: 39%; --dot-scale: 1; --color: #efc85f; --delay: -1s"></span>
+        <span style="--x: 13%; --y: 78%; --dot-scale: 0.8; --color: #64bedb; --delay: -4s"></span>
+        <span style="--x: 15%; --y: 8%; --dot-scale: 0.88; --color: #e8706b; --delay: -3s"></span>
+        <span style="--x: 18%; --y: 12%; --dot-scale: 0.93; --color: #d5db64; --delay: -2s"></span>
+        <span style="--x: 46%; --y: -1%; --dot-scale: 1.04; --color: #efc85f; --delay: -5s"></span>
+        <span style="--x: 62%; --y: 93%; --dot-scale: 1; --color: #e8706b; --delay: -1s"></span>
+        <span style="--x: 76%; --y: 15%; --dot-scale: 0.88; --color: #64bedb; --delay: -2s"></span>
+        <span style="--x: 79%; --y: 73%; --dot-scale: 0.85; --color: #db83b0; --delay: -4s"></span>
+        <span style="--x: 92%; --y: 20%; --dot-scale: 1; --color: #d5db64; --delay: -5s"></span>
+        <span style="--x: 98%; --y: 56%; --dot-scale: 0.92; --color: #e8706b; --delay: -3s"></span>
+      </div>
+      <h1>
+        <img id="title-art" src="assets/cover-title.png" alt="The Runaway Basket" width="1058" height="323">
+        <canvas id="title-wave" width="1058" height="347" aria-hidden="true"></canvas>
+      </h1>
+      <div class="cover-actions">
+        <p><img src="assets/cover-tagline.png" alt="Bad day? Fill your Basket!" width="1975" height="140"></p>
+        <button id="start-game" class="pixel-key" type="button">
+          <img src="assets/start-game.png" alt="Start Game" width="1322" height="342">
+        </button>
+      </div>
+    </div>
+  </main>
+  <main id="rules" class="rules" aria-label="游戏规则" tabindex="-1" hidden>
+    <div id="rules-scene" class="rules-scene">
+      <img class="rules-dialog" src="assets/rules-dialog.png" alt="">
+      <div class="rules-lines">
+        <img style="--top: 0%; --delay: .35s" src="assets/rule-line-1.png" alt="Move the basket to catch items">
+        <img style="--top: 15.63%; --delay: 1.95s" src="assets/rule-line-2.png" alt="Items boost your mood but spend your money">
+        <img style="--top: 31.42%; --delay: 3.65s" src="assets/rule-line-3.png" alt="Catch coins to get more money">
+        <img style="--top: 47.38%; --delay: 5.3s" src="assets/rule-line-4.png" alt="Grab a discount and you can buy even more!">
+        <img style="--top: 62.84%; --delay: 7s" src="assets/rule-line-5.png" alt="Watch out for bad-vibe items">
+        <img style="--top: 75.98%; --delay: 8.35s" src="assets/rule-line-6.png" alt="they’ll bring your mood down.">
+        <img style="--top: 89.86%; --delay: 9.95s" src="assets/rule-line-7.png" alt="Run out of money, and it’s game over!">
+      </div>
+      <div class="rules-clerk" aria-hidden="true">
+        <img src="assets/clerk-corrected.png" alt="">
+        <img class="clerk-talking" src="assets/clerk-44.png" alt="">
+      </div>
+      <img class="rules-basket" src="assets/basket.png" alt="">
+      <img class="rules-counter" src="assets/rules-counter.png" alt="">
+      <div class="rules-tagline">
+        <img src="assets/rules-tagline.png" alt="Feeling down? A little shopping might help.">
+        <div id="rules-tagline-letters" aria-hidden="true"></div>
+      </div>
+      <button id="start-shopping" class="pixel-key" type="button">
+        <img src="assets/rules-start-shopping.png" alt="Start Shopping">
+      </button>
+      <button id="return-home" class="pixel-key" type="button" aria-label="返回封面">
+        <img src="assets/home-icon.png" alt="" width="50" height="50">
+      </button>
+    </div>
+  </main>
+  <main id="shopping" class="shopping" tabindex="-1" aria-label="购物游戏" hidden>
+    <p class="shopping-rotate-hint" lang="en">Turn your phone sideways for a bigger play area.</p>
+    <div class="shopping-stage" lang="en">
+      <canvas id="shopping-field" width="1034" height="650" aria-label="Move the basket with the left and right arrow keys, mouse, or touch."></canvas>
+      <div class="shopping-score">
+        <span>Score <output id="shopping-score">0</output></span>
+        <span><output id="shopping-time">0</output>s</span>
+        <span id="shopping-discount" hidden></span>
+      </div>
+      <div class="shopping-meters">
+        <div id="shopping-wallet" class="shopping-stat shopping-wallet" role="meter" aria-label="Wallet" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--level: 100%">
+          <div class="shopping-meter" aria-hidden="true"><span></span></div>
+          <img src="assets/shopping-wallet-frame.png" alt="">
+        </div>
+        <div id="shopping-mood" class="shopping-stat shopping-mood" role="meter" aria-label="Mood" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="shopping-meter" aria-hidden="true"><span></span></div>
+          <img src="assets/shopping-mood-frame.png" alt="">
+        </div>
+      </div>
+      <div class="shopping-controls">
+        <button id="shopping-pause" class="pixel-key" type="button" aria-label="Pause game">
+          <img src="assets/pause-icon.png" alt="" width="50" height="50">
+        </button>
+        <button id="shopping-home" class="pixel-key" type="button" aria-label="Back to cover">
+          <img src="assets/home-icon.png" alt="" width="50" height="50">
+        </button>
+      </div>
+      <div id="shopping-paused" role="status" hidden>Paused</div>
+      <div id="shopping-results" class="shopping-results" role="dialog" aria-label="You’re out of money" aria-describedby="shopping-result-score" hidden>
+        <div>
+          <img class="shopping-popup-art" src="assets/shopping-popup.png" alt="" width="1047" height="451">
+          <p id="shopping-result-score"></p>
+          <button id="take-receipt" class="pixel-key" type="button">
+            <img src="assets/take-receipt.png" alt="Take the receipt" width="630" height="188">
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <main id="receipt" class="receipt" aria-label="Shopping receipt" tabindex="-1" hidden>
+    <div class="receipt-scene">
+      <img class="receipt-printer" src="assets/receipt-printer.png" alt="" width="727" height="418">
+      <div class="receipt-basket" aria-hidden="true">
+        <img src="assets/receipt-basket.png" alt="" width="69" height="100">
+        <canvas id="receipt-items" width="156" height="228"></canvas>
+      </div>
+      <article class="receipt-paper" aria-label="Shopping summary">
+        <img src="assets/receipt-paper.png" alt="" width="899" height="2410">
+        <dl class="receipt-values">
+          <div style="--row: 28.5%"><dt>Items caught</dt><dd id="receipt-itemsCollected"></dd></div>
+          <div style="--row: 35.3%"><dt>Total spent</dt><dd id="receipt-totalSpent"></dd></div>
+          <div style="--row: 42.0%"><dt>Discounts</dt><dd id="receipt-discounts"></dd></div>
+          <div style="--row: 48.8%"><dt>Coins found</dt><dd id="receipt-coinsFound"></dd></div>
+          <div style="--row: 62.4%"><dt>Mood boost</dt><dd id="receipt-mood"></dd></div>
+          <div class="receipt-money-row" style="--row: 65.9%"><dt>MONEY LEFT:</dt><dd id="receipt-wallet"></dd></div>
+        </dl>
+      </article>
+    </div>
+    <button id="receipt-home" class="pixel-key" type="button">
+      <img src="assets/home-icon.png" alt="Back to cover" width="50" height="50">
+    </button>
+    <button id="receipt-replay" class="pixel-key" type="button">Play Again</button>
+    <p class="receipt-credit">Made by Yang Xu&nbsp;&nbsp;&nbsp;DS1 RISD 2026<br>Typeface: Redaction 70</p>
+  </main>
+</body>
+</html>
