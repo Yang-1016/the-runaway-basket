@@ -7,8 +7,8 @@ const shoppingGame = (() => {
   const stageHeight = field.height;
   const mouthY = 394;
   const targetRoundSeconds = 44;
-  const lateRoundStart = 60;
-  const lateRoundRampSeconds = 90;
+  const lateRoundStart = 20;
+  const lateRoundRampSeconds = 55;
   const dropSize = 80;
   const maxDropSize = dropSize * 1.18;
   const impactDuration = .44;
@@ -701,6 +701,7 @@ const shoppingGame = (() => {
       items: state.itemsCollected,
       reason: 'wallet-empty',
     } : null,
+    playSeconds: () => state?.elapsed ?? 0,
     isEnding: () => Boolean(state?.ending),
   };
 })();

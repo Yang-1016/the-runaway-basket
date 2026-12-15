@@ -134,9 +134,12 @@ function animate(time) {
   if (document.hidden) return;
   if (!shopping.hidden) {
     shoppingGame.frame(time, soundMuted ? undefined : voiceContext);
-    if (shoppingGame.isEnding() && backgroundMusic.volume !== endingMusicVolume) {
+    const ending = shoppingGame.isEnding();
+    if (ending && backgroundMusic.volume !== endingMusicVolume) {
       backgroundMusic.volume = endingMusicVolume;
     }
+    const musicRate = !ending && shoppingGame.playSeconds() >= 100 ? 1.15 : 1;
+    if (backgroundMusic.playbackRate !== musicRate) backgroundMusic.playbackRate = musicRate;
     const result = shoppingGame.roundResult();
     if (result && !roundRecorded) {
       roundRecorded = true;
@@ -524,6 +527,7 @@ function showScreen() {
   const showReceipt = route === '#receipt';
   const showCover = !showRules && !showShopping && !showReceipt;
   backgroundMusic.volume = showReceipt ? endingMusicVolume : regularMusicVolume;
+  backgroundMusic.playbackRate = 1;
   const returning = cover.hidden && showCover;
   cover.hidden = !showCover;
   stopReceipt();

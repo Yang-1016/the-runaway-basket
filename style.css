@@ -928,12 +928,43 @@ html, body {
 }
 
 @media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  .receipt:not([hidden]) {
+    --receipt-icon-size: 32px;
+    --receipt-mobile-controls-top: calc(max(2dvh, env(safe-area-inset-top)) + 44px);
+  }
+
+  .receipt-printer {
+    width: 84%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .receipt-paper {
+    left: 50%;
+    bottom: 27.2cqw;
+  }
+
   .receipt-basket {
-    top: max(7%, 44px);
+    top: calc(var(--receipt-mobile-controls-top) + 46px);
+    width: min(34%, 36cqh);
   }
 
   .receipt.is-reading .receipt-paper {
+    bottom: 2.5%;
     width: min(51.5%, 35.5cqh);
     left: min(50%, calc(62% - min(25.75%, 17.75cqh)));
+  }
+
+  .receipt #receipt-home,
+  .receipt #sound-toggle,
+  .receipt #receipt-replay {
+    top: var(--receipt-mobile-controls-top);
+    bottom: auto;
+  }
+
+  .receipt #receipt-replay {
+    min-height: 32px;
+    padding: .25em .6em;
+    font-size: 13px;
   }
 }
